@@ -9,6 +9,7 @@ export default {
       input: {
         main: resolve(root, 'index.html'),
         watchCenters: resolve(root, 'watch-centers.html'),
+        attending: resolve(root, 'attending.html'),
       },
     },
   },
