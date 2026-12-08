@@ -221,6 +221,24 @@ strong,b,button,.desktop-nav,.mobile-menu,.nav-cta,.praise-float,.participate-ca
 @media(max-width:900px){.participate-intro{grid-template-columns:1fr}.participate-grid{grid-template-columns:1fr}.participate-card{min-height:420px}.participate-card+.participate-card{border-left:0;border-top:1px solid rgba(24,9,7,.3)}.praise-float{right:1rem;bottom:1rem}}
 @media(max-width:560px){.praise-float{padding:.75rem .9rem;font-size:.58rem}.participate-intro h2{font-size:clamp(3.3rem,16vw,5rem)}.participate-card{min-height:380px;padding:2rem}.participate-card h3{font-size:clamp(2.6rem,13vw,4rem)}.details-actions{align-items:flex-start;flex-direction:column}.final-actions>div{align-items:flex-start;flex-direction:column}.final-praise{font-size:.82rem}}
 
+/* Free bus routes */
+.bus-section{padding:clamp(6rem,10vw,10rem) var(--pad);background:var(--cream);color:var(--ink);scroll-margin-top:78px}
+.bus-heading{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr);gap:clamp(2.5rem,7vw,9rem);align-items:end;margin-bottom:clamp(4rem,7vw,7rem)}
+.bus-kicker{margin:0 0 1.2rem;font-size:.68rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--ember)}
+.bus-heading h2{margin:0;font-size:clamp(4rem,8vw,8.5rem);font-weight:500;line-height:.92;letter-spacing:-2px}
+.bus-departure{padding:1.5rem 0;border-top:1px solid rgba(24,9,7,.28);border-bottom:1px solid rgba(24,9,7,.28)}
+.bus-departure span{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.13em;opacity:.58}
+.bus-departure strong{display:block;margin:.35rem 0 .75rem;font-size:clamp(3rem,5vw,5.5rem);line-height:1;color:var(--ember)}
+.bus-departure p{margin:0;max-width:340px;font-size:.88rem;line-height:1.55;opacity:.68}
+.bus-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(24,9,7,.24);border-left:1px solid rgba(24,9,7,.24)}
+.bus-route{min-height:245px;padding:clamp(1.4rem,2.4vw,2.25rem);border-right:1px solid rgba(24,9,7,.24);border-bottom:1px solid rgba(24,9,7,.24)}
+.bus-route h3{min-height:2.2em;margin:0 0 2.5rem;font-size:clamp(1.45rem,2.1vw,2.25rem);line-height:1.05;letter-spacing:-1px}
+.bus-route p{margin:.75rem 0 .25rem;font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.55}
+.bus-route a{display:inline-block;font-size:clamp(1.05rem,1.45vw,1.35rem);font-weight:600;text-decoration:underline;text-decoration-color:rgba(24,9,7,.28);text-underline-offset:.25rem}
+.bus-route a:hover,.bus-route a:focus-visible{color:var(--ember)}
+@media(max-width:1000px){.bus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.bus-heading{grid-template-columns:1fr}.bus-departure{max-width:520px}.bus-grid{grid-template-columns:1fr}.bus-route{min-height:0}.bus-route h3{min-height:0;margin-bottom:2rem}.bus-section{scroll-margin-top:68px}}
+
 .experience-preview{width:auto;aspect-ratio:auto;overflow:visible;background:transparent;box-shadow:none}
 .experience-preview img{width:auto;height:auto;max-width:min(24vw,310px);max-height:55vh;object-fit:initial;box-shadow:0 20px 55px rgba(0,0,0,.42)}
 
