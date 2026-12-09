@@ -8,6 +8,7 @@ const downloadButton = document.querySelector('#dp-download');
 const adjustPanel = document.querySelector('#dp-adjust');
 const dragHint = document.querySelector('#drag-hint');
 const status = document.querySelector('#dp-status');
+const templateCaption = document.querySelector('#dp-template-caption');
 const templateInputs = document.querySelectorAll('input[name="dp-template"]');
 
 const frame = { x: 540, y: 526, radius: 266 };
@@ -111,6 +112,7 @@ templateInputs.forEach(input => {
     selectedTemplate = input.value;
     template.src = templates[selectedTemplate].src;
     const locationName = selectedTemplate.charAt(0).toUpperCase() + selectedTemplate.slice(1);
+    templateCaption.textContent = `Previewing: ${locationName}`;
     status.textContent = `${locationName} design selected.`;
   });
 });
