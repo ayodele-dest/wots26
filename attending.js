@@ -14,19 +14,18 @@ const templateInputs = document.querySelectorAll('input[name="dp-template"]');
 const frame = { x: 540, y: 526, radius: 266 };
 const templates = {
   abuja: {
-    src: new URL('./assets/attending-template.png', import.meta.url).href,
+    image: document.querySelector('#dp-template-abuja'),
     filename: 'wots-2026-i-will-be-attending-abuja.png'
   },
   manchester: {
-    src: new URL('./assets/attending-template-manchester.png', import.meta.url).href,
+    image: document.querySelector('#dp-template-manchester'),
     filename: 'wots-2026-i-will-be-attending-manchester.png'
   },
   london: {
-    src: new URL('./assets/attending-template-london.png', import.meta.url).href,
+    image: document.querySelector('#dp-template-london'),
     filename: 'wots-2026-i-will-be-attending-london.png'
   }
 };
-const template = new Image();
 let selectedTemplate = 'abuja';
 let photo = null;
 let photoUrl = '';
@@ -38,8 +37,11 @@ let dragging = false;
 let pointerX = 0;
 let pointerY = 0;
 
-template.addEventListener('load', draw);
-template.src = templates[selectedTemplate].src;
+Object.entries(templates).forEach(([key, entry]) => {
+  entry.image.addEventListener('load', () => {
+    if (key === selectedTemplate) draw();
+  });
+});
 
 function displaySize() {
   if (!photo) return { width: 0, height: 0 };
@@ -56,7 +58,8 @@ function clampPosition() {
 }
 
 function draw() {
-  if (!context || !template.complete) return;
+  const template = templates[selectedTemplate].image;
+  if (!context || !template?.complete || !template.naturalWidth) return;
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.drawImage(template, 0, 0, canvas.width, canvas.height);
   if (!photo) return;
@@ -110,10 +113,10 @@ templateInputs.forEach(input => {
   input.addEventListener('change', () => {
     if (!input.checked || !templates[input.value]) return;
     selectedTemplate = input.value;
-    template.src = templates[selectedTemplate].src;
     const locationName = selectedTemplate.charAt(0).toUpperCase() + selectedTemplate.slice(1);
     templateCaption.textContent = `Previewing: ${locationName}`;
     status.textContent = `${locationName} design selected.`;
+    draw();
   });
 });
 
@@ -180,3 +183,4 @@ downloadButton?.addEventListener('click', () => {
 });
 
 setReady(false);
+draw();
