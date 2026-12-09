@@ -8,9 +8,25 @@ const downloadButton = document.querySelector('#dp-download');
 const adjustPanel = document.querySelector('#dp-adjust');
 const dragHint = document.querySelector('#drag-hint');
 const status = document.querySelector('#dp-status');
+const templateInputs = document.querySelectorAll('input[name="dp-template"]');
 
 const frame = { x: 540, y: 526, radius: 266 };
+const templates = {
+  abuja: {
+    src: new URL('./assets/attending-template.png', import.meta.url).href,
+    filename: 'wots-2026-i-will-be-attending-abuja.png'
+  },
+  manchester: {
+    src: new URL('./assets/attending-template-manchester.png', import.meta.url).href,
+    filename: 'wots-2026-i-will-be-attending-manchester.png'
+  },
+  london: {
+    src: new URL('./assets/attending-template-london.png', import.meta.url).href,
+    filename: 'wots-2026-i-will-be-attending-london.png'
+  }
+};
 const template = new Image();
+let selectedTemplate = 'abuja';
 let photo = null;
 let photoUrl = '';
 let baseScale = 1;
@@ -21,8 +37,8 @@ let dragging = false;
 let pointerX = 0;
 let pointerY = 0;
 
-template.src = new URL('./assets/attending-template.png', import.meta.url).href;
 template.addEventListener('load', draw);
+template.src = templates[selectedTemplate].src;
 
 function displaySize() {
   if (!photo) return { width: 0, height: 0 };
@@ -89,6 +105,16 @@ upload?.addEventListener('change', () => {
   nextPhoto.src = photoUrl;
 });
 
+templateInputs.forEach(input => {
+  input.addEventListener('change', () => {
+    if (!input.checked || !templates[input.value]) return;
+    selectedTemplate = input.value;
+    template.src = templates[selectedTemplate].src;
+    const locationName = selectedTemplate.charAt(0).toUpperCase() + selectedTemplate.slice(1);
+    status.textContent = `${locationName} design selected.`;
+  });
+});
+
 zoomInput?.addEventListener('input', () => {
   zoom = Number(zoomInput.value);
   zoomValue.textContent = `${Math.round(zoom * 100)}%`;
@@ -144,7 +170,7 @@ downloadButton?.addEventListener('click', () => {
     }
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = 'wots-2026-i-will-be-attending.png';
+    link.download = templates[selectedTemplate].filename;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     status.textContent = 'Your design has been downloaded.';

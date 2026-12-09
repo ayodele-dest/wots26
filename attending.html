@@ -31,7 +31,7 @@
   <main id="main" class="dp-main">
     <section class="dp-intro">
       <h1>Create your<br><em>attending</em> DP.</h1>
-      <p>Add your photo, position it inside the frame and download a ready-to-share design. Your image stays on your device.</p>
+      <p>Choose Abuja, Manchester or London, add your photo, position it inside the frame and download a ready-to-share design. Your image stays on your device.</p>
     </section>
 
     <section class="dp-workspace" aria-label="Attending design maker">
@@ -41,18 +41,25 @@
       </div>
 
       <div class="dp-controls">
-        <div class="dp-step"><span>01</span><div><h2>Add your photo</h2><p>Choose a clear portrait or selfie from your device.</p></div></div>
+        <div class="dp-step"><span>01</span><div><h2>Choose your location</h2><p>Select the event design you will be attending.</p></div></div>
+        <fieldset class="dp-template-picker" aria-label="Choose your event location">
+          <label><input type="radio" name="dp-template" value="abuja" checked><span><strong>Abuja</strong><small>National Stadium</small></span></label>
+          <label><input type="radio" name="dp-template" value="manchester"><span><strong>Manchester</strong><small>Luther King House</small></span></label>
+          <label><input type="radio" name="dp-template" value="london"><span><strong>London</strong><small>Eastmoor Street</small></span></label>
+        </fieldset>
+
+        <div class="dp-step"><span>02</span><div><h2>Add your photo</h2><p>Choose a clear portrait or selfie from your device.</p></div></div>
         <label class="dp-upload" for="dp-upload">Choose a photo</label>
         <input id="dp-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
 
         <div class="dp-adjust" id="dp-adjust" aria-disabled="true">
-          <div class="dp-step"><span>02</span><div><h2>Adjust the frame</h2><p>Drag your photo in the preview, then use the slider to zoom.</p></div></div>
+          <div class="dp-step"><span>03</span><div><h2>Adjust the frame</h2><p>Drag your photo in the preview, then use the slider to zoom.</p></div></div>
           <label for="dp-zoom"><span>Zoom</span><output id="dp-zoom-value">100%</output></label>
           <input id="dp-zoom" type="range" min="1" max="3" step="0.01" value="1" disabled />
           <button class="dp-reset" id="dp-reset" type="button" disabled>Reset position</button>
         </div>
 
-        <div class="dp-step"><span>03</span><div><h2>Save and share</h2><p>Download the finished 1080 × 1350 PNG to post anywhere.</p></div></div>
+        <div class="dp-step"><span>04</span><div><h2>Save and share</h2><p>Download the finished 1080 × 1350 PNG to post anywhere.</p></div></div>
         <button class="dp-download" id="dp-download" type="button" disabled>Download my design <span>↓</span></button>
         <p class="dp-status" id="dp-status" role="status" aria-live="polite"></p>
       </div>
