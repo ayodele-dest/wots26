@@ -3,7 +3,14 @@ const ctx = canvas?.getContext('2d');
 const badge = document.querySelector('#canvas-badge');
 const stageHint = document.querySelector('#stage-hint');
 const status = document.querySelector('#moment-status');
-const uploadInputs = [document.querySelector('#moment-camera'), document.querySelector('#moment-upload')];
+const uploadInput = document.querySelector('#moment-upload');
+const openCameraButton = document.querySelector('#open-camera');
+const cameraDialog = document.querySelector('#camera-dialog');
+const cameraPreview = document.querySelector('#camera-preview');
+const cameraLoading = document.querySelector('#camera-loading');
+const cameraStatus = document.querySelector('#camera-status');
+const capturePhotoButton = document.querySelector('#capture-photo');
+const switchCameraButton = document.querySelector('#switch-camera');
 const photoZoom = document.querySelector('#photo-zoom');
 const photoZoomValue = document.querySelector('#photo-zoom-value');
 const photoReset = document.querySelector('#photo-reset');
@@ -56,6 +63,8 @@ let captionY = .88;
 let pointerMode = '';
 let pointerX = 0;
 let pointerY = 0;
+let cameraStream = null;
+let cameraFacing = 'user';
 
 Object.values(templates).flatMap(item => Object.values(item)).forEach(image => image?.addEventListener('load', draw));
 Object.values(stickerImages).forEach(image => image?.addEventListener('load', draw));
@@ -197,7 +206,79 @@ function setPhoto(file) {
   image.src = photoUrl;
 }
 
-uploadInputs.forEach(input => input?.addEventListener('change', () => setPhoto(input.files?.[0])));
+uploadInput?.addEventListener('change', () => setPhoto(uploadInput.files?.[0]));
+
+function cameraErrorMessage(error) {
+  if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') return 'Camera access was blocked. Allow camera permission in your browser settings and try again.';
+  if (error?.name === 'NotFoundError' || error?.name === 'DevicesNotFoundError') return 'No camera was found on this device.';
+  if (error?.name === 'NotReadableError' || error?.name === 'TrackStartError') return 'The camera is already in use by another app.';
+  return 'The camera could not be opened. You can still upload a photo.';
+}
+
+function stopCamera() {
+  cameraStream?.getTracks().forEach(track => track.stop());
+  cameraStream = null;
+  if (cameraPreview) cameraPreview.srcObject = null;
+  capturePhotoButton.disabled = true;
+}
+
+function closeCamera() {
+  stopCamera();
+  cameraDialog.hidden = true;
+  document.body.style.overflow = '';
+  openCameraButton?.focus();
+}
+
+async function startCamera() {
+  stopCamera();
+  cameraLoading.hidden = false;
+  cameraLoading.textContent = 'Waiting for camera permission…';
+  cameraStatus.textContent = 'Allow camera access when your browser asks.';
+  cameraPreview.classList.toggle('environment', cameraFacing === 'environment');
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera API unavailable');
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: cameraFacing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    cameraPreview.srcObject = cameraStream;
+    await cameraPreview.play();
+    cameraLoading.hidden = true;
+    cameraStatus.textContent = cameraFacing === 'user' ? 'Front camera ready.' : 'Rear camera ready.';
+    capturePhotoButton.disabled = false;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    switchCameraButton.hidden = devices.filter(device => device.kind === 'videoinput').length < 2;
+  } catch (error) {
+    cameraLoading.textContent = cameraErrorMessage(error);
+    cameraStatus.textContent = 'Check camera permission or upload a photo instead.';
+    switchCameraButton.hidden = true;
+  }
+}
+
+openCameraButton?.addEventListener('click', async () => {
+  cameraDialog.hidden = false;
+  document.body.style.overflow = 'hidden';
+  await startCamera();
+});
+document.querySelectorAll('[data-close-camera]').forEach(button => button.addEventListener('click', closeCamera));
+switchCameraButton?.addEventListener('click', async () => {
+  cameraFacing = cameraFacing === 'user' ? 'environment' : 'user';
+  await startCamera();
+});
+capturePhotoButton?.addEventListener('click', async () => {
+  if (!cameraStream || !cameraPreview.videoWidth) return;
+  const capture = document.createElement('canvas');
+  capture.width = cameraPreview.videoWidth;
+  capture.height = cameraPreview.videoHeight;
+  const captureContext = capture.getContext('2d');
+  if (cameraFacing === 'user') {
+    captureContext.translate(capture.width, 0);
+    captureContext.scale(-1, 1);
+  }
+  captureContext.drawImage(cameraPreview, 0, 0, capture.width, capture.height);
+  const blob = await new Promise(resolve => capture.toBlob(resolve, 'image/jpeg', .94));
+  if (blob) setPhoto(new File([blob], `wots-camera-${Date.now()}.jpg`, { type: 'image/jpeg' }));
+  closeCamera();
+});
+cameraDialog?.addEventListener('keydown', event => { if (event.key === 'Escape') closeCamera(); });
+window.addEventListener('pagehide', stopCamera);
 
 function showStep(name) {
   activeStep = name;

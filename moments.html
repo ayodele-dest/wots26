@@ -58,8 +58,7 @@
           <h2 id="photo-step-title">Snap your moment.</h2>
           <p>Take a photo or upload one. It stays on this device.</p>
           <div class="moment-photo-actions">
-            <label for="moment-camera">Take photo</label>
-            <input id="moment-camera" type="file" accept="image/*" capture="user" hidden>
+            <button type="button" id="open-camera">Take photo</button>
             <label for="moment-upload">Upload photo</label>
             <input id="moment-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden>
           </div>
@@ -139,6 +138,16 @@
       </div>
     </section>
   </main>
+
+  <div class="camera-dialog" id="camera-dialog" hidden>
+    <div class="camera-backdrop" data-close-camera></div>
+    <section class="camera-sheet" role="dialog" aria-modal="true" aria-labelledby="camera-title">
+      <div class="camera-heading"><div><p>Camera</p><h2 id="camera-title">Take your photo</h2></div><button type="button" class="camera-close" data-close-camera aria-label="Close camera">×</button></div>
+      <div class="camera-viewport"><video id="camera-preview" autoplay muted playsinline></video><div class="camera-loading" id="camera-loading">Waiting for camera permission…</div></div>
+      <p class="camera-status" id="camera-status" role="status" aria-live="polite">Allow camera access when your browser asks.</p>
+      <div class="camera-actions"><button type="button" id="switch-camera">Switch camera</button><button type="button" id="capture-photo" disabled>Capture photo</button></div>
+    </section>
+  </div>
 
   <div class="moment-assets" aria-hidden="true">
     <img id="template-evidence-story" src="assets/moments/evidence-story.png" alt="">
