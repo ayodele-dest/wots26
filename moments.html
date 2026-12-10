@@ -7,6 +7,9 @@
   <meta name="description" content="Create a personalised Wind of the Spirit moment using your photo, a WOTS design and stickers." />
   <link rel="icon" type="image/png" href="assets/wots-color.png" />
   <title>Create a Moment — Wind of the Spirit 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=DM+Sans:wght@400;700&family=Oswald:wght@500;700&family=Pacifico&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="moments.css" />
   <script type="module" src="script.js"></script>
@@ -85,7 +88,7 @@
 
         <section class="moment-step" data-step="decorate" aria-labelledby="decorate-step-title" hidden>
           <h2 id="decorate-step-title">Make it yours.</h2>
-          <p>Add a sticker or short caption. Drag a selected sticker on the preview.</p>
+          <p>Add a sticker or short caption. Drag stickers and the caption directly on the preview.</p>
           <div class="sticker-tray" aria-label="Available stickers">
             <button type="button" data-sticker="no-limits"><img src="assets/moments/sticker-no-limits.png" alt="My God does not do limits"></button>
             <button type="button" data-sticker="evidence"><img src="assets/moments/sticker-evidence.png" alt="The evidence is me"></button>
@@ -99,6 +102,22 @@
             <button type="button" id="remove-sticker" disabled>Remove selected sticker</button>
           </div>
           <label class="caption-field" for="moment-caption"><span>Caption</span><input id="moment-caption" type="text" maxlength="70" placeholder="Add a short caption"></label>
+          <div class="caption-controls">
+            <label for="caption-font"><span>Font</span><select id="caption-font">
+              <option value="Anton">Anton</option>
+              <option value="Bebas Neue">Bebas Neue</option>
+              <option value="Oswald">Oswald</option>
+              <option value="DM Sans">DM Sans</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Pacifico">Pacifico</option>
+            </select></label>
+            <label for="caption-size"><span>Text size</span><output id="caption-size-value">100%</output></label>
+            <input id="caption-size" type="range" min="0.55" max="1.8" step="0.01" value="1">
+            <label for="caption-x"><span>Horizontal position</span><output id="caption-x-value">50%</output></label>
+            <input id="caption-x" type="range" min="0" max="1" step="0.01" value="0.5">
+            <label for="caption-y"><span>Vertical position</span><output id="caption-y-value">88%</output></label>
+            <input id="caption-y" type="range" min="0" max="1" step="0.01" value="0.88">
+          </div>
           <div class="caption-colors" role="group" aria-label="Caption colour">
             <button class="active" type="button" data-color="#ffffff" aria-label="White caption"></button>
             <button type="button" data-color="#ffcc00" aria-label="Gold caption"></button>

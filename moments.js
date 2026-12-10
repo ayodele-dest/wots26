@@ -15,6 +15,13 @@ const stickerRotationValue = document.querySelector('#sticker-rotation-value');
 const stickerControls = document.querySelector('#sticker-controls');
 const removeSticker = document.querySelector('#remove-sticker');
 const captionInput = document.querySelector('#moment-caption');
+const captionFontInput = document.querySelector('#caption-font');
+const captionSizeInput = document.querySelector('#caption-size');
+const captionSizeValue = document.querySelector('#caption-size-value');
+const captionXInput = document.querySelector('#caption-x');
+const captionXValue = document.querySelector('#caption-x-value');
+const captionYInput = document.querySelector('#caption-y');
+const captionYValue = document.querySelector('#caption-y-value');
 
 const labels = { evidence: 'Evidence Is Me', 'no-limits': 'No Limits', el: 'El Shaddai' };
 const templates = {};
@@ -42,6 +49,10 @@ let photoY = 0;
 let stickers = [];
 let selectedSticker = -1;
 let captionColor = '#ffffff';
+let captionFont = 'Anton';
+let captionScale = 1;
+let captionX = .5;
+let captionY = .88;
 let pointerMode = '';
 let pointerX = 0;
 let pointerY = 0;
@@ -87,18 +98,11 @@ function clampPhoto() {
   photoY = Math.max(-(height - canvas.height) / 2, Math.min((height - canvas.height) / 2, photoY));
 }
 
-function drawCaption() {
+function captionLayout() {
   const text = captionInput.value.trim();
-  if (!text) return;
-  const size = Math.round(canvas.width * .052);
-  ctx.save();
-  ctx.font = `700 ${size}px Arial, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = captionColor === '#160908' ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,.75)';
-  ctx.lineWidth = Math.max(8, size * .16);
-  ctx.fillStyle = captionColor;
+  if (!text) return null;
+  const size = Math.round(canvas.width * .052 * captionScale);
+  ctx.font = `700 ${size}px "${captionFont}", Arial, sans-serif`;
   const maxWidth = canvas.width * .82;
   const words = text.split(/\s+/);
   const lines = [];
@@ -108,11 +112,31 @@ function drawCaption() {
     if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; } else line = test;
   });
   if (line) lines.push(line);
-  const y = canvas.height * .88 - ((lines.length - 1) * size * .62);
-  lines.slice(0, 2).forEach((item, index) => {
-    const lineY = y + index * size * 1.18;
-    ctx.strokeText(item, canvas.width / 2, lineY, maxWidth);
-    ctx.fillText(item, canvas.width / 2, lineY, maxWidth);
+  const shownLines = lines.slice(0, 2);
+  const lineHeight = size * 1.18;
+  const centerX = canvas.width * captionX;
+  const centerY = canvas.height * captionY;
+  const firstY = centerY - ((shownLines.length - 1) * lineHeight / 2);
+  const width = Math.min(maxWidth, Math.max(...shownLines.map(item => ctx.measureText(item).width)));
+  return { shownLines, size, maxWidth, lineHeight, centerX, centerY, firstY, width, height: shownLines.length * lineHeight };
+}
+
+function drawCaption() {
+  const layout = captionLayout();
+  if (!layout) return;
+  const { shownLines, size, maxWidth, lineHeight, centerX, firstY } = layout;
+  ctx.save();
+  ctx.font = `700 ${size}px "${captionFont}", Arial, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = captionColor === '#160908' ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,.75)';
+  ctx.lineWidth = Math.max(8, size * .16);
+  ctx.fillStyle = captionColor;
+  shownLines.forEach((item, index) => {
+    const lineY = firstY + index * lineHeight;
+    ctx.strokeText(item, centerX, lineY, maxWidth);
+    ctx.fillText(item, centerX, lineY, maxWidth);
   });
   ctx.restore();
 }
@@ -258,6 +282,26 @@ removeSticker?.addEventListener('click', () => {
   selectSticker(-1);
 });
 captionInput?.addEventListener('input', draw);
+captionFontInput?.addEventListener('change', async () => {
+  captionFont = captionFontInput.value;
+  try { await document.fonts.load(`700 72px "${captionFont}"`); } catch (error) { /* fallback remains available */ }
+  draw();
+});
+captionSizeInput?.addEventListener('input', () => {
+  captionScale = Number(captionSizeInput.value);
+  captionSizeValue.textContent = `${Math.round(captionScale * 100)}%`;
+  draw();
+});
+captionXInput?.addEventListener('input', () => {
+  captionX = Number(captionXInput.value);
+  captionXValue.textContent = `${Math.round(captionX * 100)}%`;
+  draw();
+});
+captionYInput?.addEventListener('input', () => {
+  captionY = Number(captionYInput.value);
+  captionYValue.textContent = `${Math.round(captionY * 100)}%`;
+  draw();
+});
 document.querySelectorAll('[data-color]').forEach(button => button.addEventListener('click', () => {
   captionColor = button.dataset.color;
   document.querySelectorAll('[data-color]').forEach(item => item.classList.toggle('active', item === button));
@@ -279,11 +323,20 @@ function stickerAt(point) {
   return -1;
 }
 
+function captionAt(point) {
+  const layout = captionLayout();
+  if (!layout) return false;
+  const padding = layout.size * .45;
+  return Math.abs(point.x - layout.centerX) <= layout.width / 2 + padding && Math.abs(point.y - layout.centerY) <= layout.height / 2 + padding;
+}
+
 canvas?.addEventListener('pointerdown', event => {
   if (!photo) return;
   const point = canvasPoint(event);
   const hit = activeStep === 'decorate' ? stickerAt(point) : -1;
-  if (hit >= 0) { selectSticker(hit); pointerMode = 'sticker'; } else pointerMode = 'photo';
+  if (hit >= 0) { selectSticker(hit); pointerMode = 'sticker'; }
+  else if (activeStep === 'decorate' && captionAt(point)) { selectSticker(-1); pointerMode = 'caption'; }
+  else pointerMode = 'photo';
   pointerX = point.x;
   pointerY = point.y;
   canvas.setPointerCapture(event.pointerId);
@@ -297,6 +350,13 @@ canvas?.addEventListener('pointermove', event => {
   if (pointerMode === 'sticker' && stickers[selectedSticker]) {
     stickers[selectedSticker].x = Math.max(0, Math.min(canvas.width, stickers[selectedSticker].x + dx));
     stickers[selectedSticker].y = Math.max(0, Math.min(canvas.height, stickers[selectedSticker].y + dy));
+  } else if (pointerMode === 'caption') {
+    captionX = Math.max(0, Math.min(1, captionX + dx / canvas.width));
+    captionY = Math.max(0, Math.min(1, captionY + dy / canvas.height));
+    captionXInput.value = String(captionX);
+    captionYInput.value = String(captionY);
+    captionXValue.textContent = `${Math.round(captionX * 100)}%`;
+    captionYValue.textContent = `${Math.round(captionY * 100)}%`;
   } else { photoX += dx; photoY += dy; }
   pointerX = point.x;
   pointerY = point.y;
@@ -310,8 +370,9 @@ function stopPointer(event) {
 canvas?.addEventListener('pointerup', stopPointer);
 canvas?.addEventListener('pointercancel', stopPointer);
 
-function exportBlob() {
+async function exportBlob() {
   selectedSticker = -1;
+  try { await document.fonts.ready; } catch (error) { /* browser fallback */ }
   draw();
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }
