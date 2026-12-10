@@ -1,0 +1,61 @@
+:root{--moment-bg:#120706;--moment-panel:#1b1110;--moment-panel-2:#241817;--moment-line:rgba(255,244,232,.15);--moment-text:#fff5ea;--moment-muted:#baa9a0;--moment-gold:#ffc400;--moment-red:#f33b1f;--moment-blue:#4f7dff;--moment-radius:28px}
+.moments-page{background:var(--moment-bg);color:var(--moment-text)}
+.moments-page .desktop-nav a[aria-current=page]{color:var(--moment-gold);opacity:1}
+.moment-main{min-height:100vh}
+.moment-hero{min-height:92vh;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(10rem,15vw,15rem) var(--pad) clamp(5rem,8vw,8rem);background:radial-gradient(circle at 78% 25%,rgba(243,59,31,.42),transparent 36%),radial-gradient(circle at 22% 76%,rgba(255,196,0,.18),transparent 28%),#120706;overflow:hidden}
+.moment-kicker{margin:0 0 1.5rem;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--moment-gold)}
+.moment-hero h1{max-width:1100px;margin:0;font-size:clamp(4.8rem,11vw,11rem);font-weight:500;line-height:.82!important;letter-spacing:-.055em!important}
+.moment-hero h1 em{color:var(--moment-gold);font-family:'Whyte Inktrap SuperItalic','Whyte Inktrap',Arial,sans-serif}
+.moment-hero>p:last-of-type{max-width:570px;margin:2.5rem 0 0;font-size:clamp(1rem,1.4vw,1.25rem);line-height:1.6;color:var(--moment-muted)}
+.moment-hero>a{align-self:flex-start;margin-top:2rem;padding:1rem 1.35rem;background:var(--moment-gold);color:#180b09;font-size:.76rem;font-weight:600;text-transform:uppercase}
+.moment-creator{display:grid;grid-template-columns:minmax(360px,1.12fr) minmax(360px,.88fr);min-height:100vh;border-top:1px solid var(--moment-line)}
+.moment-stage{position:relative;display:flex;min-width:0;align-items:flex-start;justify-content:center;padding:clamp(2rem,4vw,4rem);background:#0c0808}
+.moment-canvas-shell{position:sticky;top:96px;display:flex;max-width:100%;flex-direction:column;align-items:center}
+.moment-canvas-shell canvas{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100vh - 180px);background:#171111;border-radius:12px;box-shadow:0 30px 90px rgba(0,0,0,.48);cursor:grab;touch-action:none}
+.moment-canvas-shell canvas.dragging{cursor:grabbing}
+.moment-canvas-badge{margin-top:1rem;padding:.55rem .8rem;border:1px solid var(--moment-line);border-radius:999px;font-size:.68rem;text-transform:uppercase;color:var(--moment-gold)}
+.moment-stage-hint{position:absolute;left:2rem;right:2rem;bottom:1rem;margin:0;text-align:center;font-size:.72rem;color:var(--moment-muted)}
+.moment-panel{min-width:0;padding:clamp(2rem,4vw,4.5rem);background:var(--moment-panel)}
+.moment-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:clamp(2.5rem,5vw,5rem)}
+.moment-progress button{position:relative;padding:1rem .25rem .75rem;border:0;border-top:2px solid var(--moment-line);background:transparent;color:var(--moment-muted);font-family:inherit;font-size:.68rem;text-align:left;cursor:pointer}
+.moment-progress button span{display:block;margin-bottom:.35rem;font-size:.58rem;opacity:.6}
+.moment-progress button.active{border-color:var(--moment-gold);color:var(--moment-text)}
+.moment-step{animation:moment-enter .42s cubic-bezier(.22,1,.36,1)}
+@keyframes moment-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.moment-step{animation:none}}
+.moment-step h2{margin:0 0 .65rem;font-size:clamp(2.6rem,4.5vw,5rem);line-height:1!important;letter-spacing:-.04em!important}
+.moment-step>p{margin:0 0 2rem;line-height:1.6;color:var(--moment-muted)}
+.moment-photo-actions{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:2rem}
+.moment-photo-actions label,.moment-next,.moment-download,.moment-share{display:flex;min-height:56px;align-items:center;justify-content:center;border:1px solid var(--moment-line);border-radius:14px;background:var(--moment-panel-2);color:var(--moment-text);font-family:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.moment-photo-actions label:hover,.moment-photo-actions label:focus-visible{border-color:var(--moment-gold)}
+.moment-photo-adjust,.sticker-controls{display:grid;gap:.8rem;margin:0 0 2rem;padding:1.25rem;border:1px solid var(--moment-line);border-radius:16px}
+.moment-photo-adjust[aria-disabled=true],.sticker-controls[aria-disabled=true]{opacity:.42}
+.moment-photo-adjust label,.sticker-controls label{display:flex;justify-content:space-between;font-size:.72rem;text-transform:uppercase;color:var(--moment-muted)}
+.moment-photo-adjust input,.sticker-controls input{width:100%;accent-color:var(--moment-gold)}
+.moment-photo-adjust button,.sticker-controls button,.moment-again{justify-self:start;padding:.65rem 0;border:0;border-bottom:1px solid currentColor;background:none;color:var(--moment-text);font-family:inherit;font-size:.7rem;text-transform:uppercase;cursor:pointer}
+.moment-next{width:100%;border:0;background:var(--moment-blue)}
+.moment-next:disabled{cursor:not-allowed;opacity:.4}
+.format-toggle{display:flex;margin-bottom:1.5rem;padding:.3rem;border-radius:14px;background:#110a09}
+.format-toggle button{flex:1;padding:.8rem;border:0;border-radius:11px;background:transparent;color:var(--moment-muted);font-family:inherit;cursor:pointer}
+.format-toggle button.active{background:var(--moment-text);color:#150a08}
+.format-toggle small{margin-left:.3rem;opacity:.6}
+.template-list{display:grid;gap:.75rem;margin-bottom:2rem}
+.template-option{display:grid;grid-template-columns:74px 1fr;gap:1rem;align-items:center;padding:.65rem;border:1px solid var(--moment-line);border-radius:16px;background:var(--moment-panel-2);color:var(--moment-text);font-family:inherit;text-align:left;cursor:pointer}
+.template-option img{display:block;width:74px;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:#0a0605}
+.template-option span{display:flex;flex-direction:column;gap:.3rem}.template-option strong{font-size:1rem}.template-option small{color:var(--moment-muted)}
+.template-option.active{border-color:var(--moment-gold);box-shadow:inset 0 0 0 1px var(--moment-gold)}
+.sticker-tray{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.5rem}
+.sticker-tray button{display:grid;aspect-ratio:1;place-items:center;padding:.6rem;border:1px solid var(--moment-line);border-radius:14px;background:var(--moment-panel-2);cursor:pointer}
+.sticker-tray img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.caption-field{display:grid;gap:.55rem;margin:1.5rem 0 .8rem;font-size:.7rem;text-transform:uppercase;color:var(--moment-muted)}
+.caption-field input{min-height:52px;padding:0 1rem;border:1px solid var(--moment-line);border-radius:13px;background:var(--moment-panel-2);color:var(--moment-text);font:inherit;font-size:1rem}
+.caption-colors{display:flex;gap:.65rem;margin-bottom:2rem}.caption-colors button{width:34px;height:34px;border:2px solid transparent;border-radius:50%;background:var(--caption-color);cursor:pointer}.caption-colors button:nth-child(1){background:#fff}.caption-colors button:nth-child(2){background:#ffc400}.caption-colors button:nth-child(3){background:#ff3b21}.caption-colors button:nth-child(4){background:#160908}.caption-colors button.active{border-color:var(--moment-text);box-shadow:0 0 0 2px #16100f}
+.moment-summary{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin:2rem 0;padding:1.25rem 0;border-top:1px solid var(--moment-line);border-bottom:1px solid var(--moment-line)}
+.moment-summary span{font-size:.72rem;color:var(--moment-muted)}.moment-summary strong{font-size:1.1rem;text-align:right}
+.moment-download,.moment-share{width:100%;margin-bottom:.75rem;border:0;background:var(--moment-blue)}
+.moment-download{background:var(--moment-gold);color:#160908}
+.moment-again{display:block;margin:1.25rem auto 0}
+.moment-status{min-height:1.5em!important;margin:1rem 0 0!important;font-size:.78rem;color:var(--moment-muted)!important}
+.moment-assets{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+@media(max-width:980px){.moment-creator{grid-template-columns:1fr}.moment-stage{min-height:auto;padding-bottom:4.5rem}.moment-canvas-shell{position:relative;top:auto}.moment-canvas-shell canvas{max-height:72vh}.moment-panel{border-top:1px solid var(--moment-line)}}
+@media(max-width:560px){.moment-hero{min-height:84svh}.moment-hero h1{font-size:18vw}.moment-stage{padding:1rem 1rem 4rem}.moment-panel{padding:2rem var(--pad) 4rem}.moment-progress button{font-size:.58rem}.moment-step h2{font-size:13vw}.moment-photo-actions{grid-template-columns:1fr}.moment-canvas-shell canvas{max-height:68vh}.moment-stage-hint{font-size:.65rem}.sticker-tray{gap:.4rem}}

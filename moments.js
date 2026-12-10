@@ -1,0 +1,343 @@
+const canvas = document.querySelector('#moment-canvas');
+const ctx = canvas?.getContext('2d');
+const badge = document.querySelector('#canvas-badge');
+const stageHint = document.querySelector('#stage-hint');
+const status = document.querySelector('#moment-status');
+const uploadInputs = [document.querySelector('#moment-camera'), document.querySelector('#moment-upload')];
+const photoZoom = document.querySelector('#photo-zoom');
+const photoZoomValue = document.querySelector('#photo-zoom-value');
+const photoReset = document.querySelector('#photo-reset');
+const photoAdjust = document.querySelector('#photo-adjust');
+const stickerSize = document.querySelector('#sticker-size');
+const stickerSizeValue = document.querySelector('#sticker-size-value');
+const stickerRotation = document.querySelector('#sticker-rotation');
+const stickerRotationValue = document.querySelector('#sticker-rotation-value');
+const stickerControls = document.querySelector('#sticker-controls');
+const removeSticker = document.querySelector('#remove-sticker');
+const captionInput = document.querySelector('#moment-caption');
+
+const labels = { evidence: 'Evidence Is Me', 'no-limits': 'No Limits', el: 'El Shaddai' };
+const templates = {};
+['evidence', 'no-limits', 'el'].forEach(name => {
+  templates[name] = {
+    story: document.querySelector(`#template-${name}-story`),
+    post: document.querySelector(`#template-${name}-post`)
+  };
+});
+const stickerImages = {
+  'no-limits': document.querySelector('#sticker-image-no-limits'),
+  evidence: document.querySelector('#sticker-image-evidence'),
+  possible: document.querySelector('#sticker-image-possible')
+};
+
+let activeStep = 'photo';
+let format = 'story';
+let templateName = 'evidence';
+let photo = null;
+let photoUrl = '';
+let photoBaseScale = 1;
+let photoScale = 1;
+let photoX = 0;
+let photoY = 0;
+let stickers = [];
+let selectedSticker = -1;
+let captionColor = '#ffffff';
+let pointerMode = '';
+let pointerX = 0;
+let pointerY = 0;
+
+Object.values(templates).flatMap(item => Object.values(item)).forEach(image => image?.addEventListener('load', draw));
+Object.values(stickerImages).forEach(image => image?.addEventListener('load', draw));
+
+function dimensions() {
+  return format === 'story' ? { width: 1080, height: 1920 } : { width: 1080, height: 1350 };
+}
+
+function resizeCanvas() {
+  const { width, height } = dimensions();
+  canvas.width = width;
+  canvas.height = height;
+  if (photo) resetPhoto();
+  updateLabels();
+  draw();
+}
+
+function updateLabels() {
+  badge.textContent = `${format === 'story' ? 'Story' : 'Post'} · ${labels[templateName]}`;
+  document.querySelector('#summary-format').textContent = format === 'story' ? 'Story · 1080 × 1920' : 'Post · 1080 × 1350';
+  document.querySelector('#summary-template').textContent = labels[templateName];
+}
+
+function resetPhoto() {
+  if (!photo) return;
+  photoBaseScale = Math.max(canvas.width / photo.naturalWidth, canvas.height / photo.naturalHeight);
+  photoScale = 1;
+  photoX = 0;
+  photoY = 0;
+  photoZoom.value = '1';
+  photoZoomValue.textContent = '100%';
+  draw();
+}
+
+function clampPhoto() {
+  if (!photo) return;
+  const width = photo.naturalWidth * photoBaseScale * photoScale;
+  const height = photo.naturalHeight * photoBaseScale * photoScale;
+  photoX = Math.max(-(width - canvas.width) / 2, Math.min((width - canvas.width) / 2, photoX));
+  photoY = Math.max(-(height - canvas.height) / 2, Math.min((height - canvas.height) / 2, photoY));
+}
+
+function drawCaption() {
+  const text = captionInput.value.trim();
+  if (!text) return;
+  const size = Math.round(canvas.width * .052);
+  ctx.save();
+  ctx.font = `700 ${size}px Arial, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = captionColor === '#160908' ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,.75)';
+  ctx.lineWidth = Math.max(8, size * .16);
+  ctx.fillStyle = captionColor;
+  const maxWidth = canvas.width * .82;
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = '';
+  words.forEach(word => {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; } else line = test;
+  });
+  if (line) lines.push(line);
+  const y = canvas.height * .88 - ((lines.length - 1) * size * .62);
+  lines.slice(0, 2).forEach((item, index) => {
+    const lineY = y + index * size * 1.18;
+    ctx.strokeText(item, canvas.width / 2, lineY, maxWidth);
+    ctx.fillText(item, canvas.width / 2, lineY, maxWidth);
+  });
+  ctx.restore();
+}
+
+function drawSticker(sticker, index) {
+  const image = sticker.image;
+  if (!image?.complete || !image.naturalWidth) return;
+  const baseWidth = canvas.width * .28;
+  const width = baseWidth * sticker.scale;
+  const height = width * image.naturalHeight / image.naturalWidth;
+  ctx.save();
+  ctx.translate(sticker.x, sticker.y);
+  ctx.rotate(sticker.rotation * Math.PI / 180);
+  ctx.drawImage(image, -width / 2, -height / 2, width, height);
+  if (index === selectedSticker && activeStep === 'decorate') {
+    ctx.strokeStyle = '#ffc400';
+    ctx.lineWidth = Math.max(4, canvas.width * .004);
+    ctx.setLineDash([18, 12]);
+    ctx.strokeRect(-width / 2 - 10, -height / 2 - 10, width + 20, height + 20);
+  }
+  ctx.restore();
+}
+
+function draw() {
+  if (!ctx) return;
+  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  gradient.addColorStop(0, '#291210');
+  gradient.addColorStop(1, '#080505');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (photo) {
+    clampPhoto();
+    const width = photo.naturalWidth * photoBaseScale * photoScale;
+    const height = photo.naturalHeight * photoBaseScale * photoScale;
+    ctx.drawImage(photo, canvas.width / 2 + photoX - width / 2, canvas.height / 2 + photoY - height / 2, width, height);
+  }
+  const template = templates[templateName][format];
+  if (template?.complete && template.naturalWidth) ctx.drawImage(template, 0, 0, canvas.width, canvas.height);
+  stickers.forEach(drawSticker);
+  drawCaption();
+}
+
+function setPhoto(file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) return;
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = URL.createObjectURL(file);
+  const image = new Image();
+  image.onload = () => {
+    photo = image;
+    resetPhoto();
+    photoZoom.disabled = false;
+    photoReset.disabled = false;
+    photoAdjust.setAttribute('aria-disabled', 'false');
+    document.querySelector('[data-next="vibe"]').disabled = false;
+    stageHint.textContent = 'Drag the preview to reposition your photo. Use the zoom control for a tighter crop.';
+  };
+  image.src = photoUrl;
+}
+
+uploadInputs.forEach(input => input?.addEventListener('change', () => setPhoto(input.files?.[0])));
+
+function showStep(name) {
+  activeStep = name;
+  document.querySelectorAll('.moment-step').forEach(step => {
+    const active = step.dataset.step === name;
+    step.hidden = !active;
+    step.classList.toggle('active', active);
+  });
+  document.querySelectorAll('.moment-progress button').forEach(button => button.classList.toggle('active', button.dataset.stepTarget === name));
+  selectedSticker = name === 'decorate' ? selectedSticker : -1;
+  draw();
+}
+
+document.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => showStep(button.dataset.next)));
+document.querySelectorAll('[data-step-target]').forEach(button => button.addEventListener('click', () => {
+  if (button.dataset.stepTarget !== 'photo' && !photo) return;
+  showStep(button.dataset.stepTarget);
+}));
+
+document.querySelectorAll('[data-format]').forEach(button => button.addEventListener('click', () => {
+  format = button.dataset.format;
+  document.querySelectorAll('[data-format]').forEach(item => item.classList.toggle('active', item === button));
+  resizeCanvas();
+}));
+
+document.querySelectorAll('[data-template]').forEach(button => button.addEventListener('click', () => {
+  templateName = button.dataset.template;
+  document.querySelectorAll('[data-template]').forEach(item => {
+    const active = item === button;
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-checked', String(active));
+  });
+  updateLabels();
+  draw();
+}));
+
+photoZoom?.addEventListener('input', () => {
+  photoScale = Number(photoZoom.value);
+  photoZoomValue.textContent = `${Math.round(photoScale * 100)}%`;
+  draw();
+});
+photoReset?.addEventListener('click', resetPhoto);
+
+function selectSticker(index) {
+  selectedSticker = index;
+  const sticker = stickers[index];
+  const enabled = Boolean(sticker);
+  stickerSize.disabled = !enabled;
+  stickerRotation.disabled = !enabled;
+  removeSticker.disabled = !enabled;
+  stickerControls.setAttribute('aria-disabled', String(!enabled));
+  if (sticker) {
+    stickerSize.value = String(sticker.scale);
+    stickerRotation.value = String(sticker.rotation);
+    stickerSizeValue.textContent = `${Math.round(sticker.scale * 100)}%`;
+    stickerRotationValue.textContent = `${sticker.rotation}°`;
+  }
+  draw();
+}
+
+document.querySelectorAll('[data-sticker]').forEach(button => button.addEventListener('click', () => {
+  const image = stickerImages[button.dataset.sticker];
+  stickers.push({ image, x: canvas.width * .5, y: canvas.height * .66, scale: 1, rotation: 0 });
+  selectSticker(stickers.length - 1);
+}));
+
+stickerSize?.addEventListener('input', () => {
+  if (!stickers[selectedSticker]) return;
+  stickers[selectedSticker].scale = Number(stickerSize.value);
+  stickerSizeValue.textContent = `${Math.round(Number(stickerSize.value) * 100)}%`;
+  draw();
+});
+stickerRotation?.addEventListener('input', () => {
+  if (!stickers[selectedSticker]) return;
+  stickers[selectedSticker].rotation = Number(stickerRotation.value);
+  stickerRotationValue.textContent = `${stickerRotation.value}°`;
+  draw();
+});
+removeSticker?.addEventListener('click', () => {
+  if (!stickers[selectedSticker]) return;
+  stickers.splice(selectedSticker, 1);
+  selectSticker(-1);
+});
+captionInput?.addEventListener('input', draw);
+document.querySelectorAll('[data-color]').forEach(button => button.addEventListener('click', () => {
+  captionColor = button.dataset.color;
+  document.querySelectorAll('[data-color]').forEach(item => item.classList.toggle('active', item === button));
+  draw();
+}));
+
+function canvasPoint(event) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top) * canvas.height / rect.height };
+}
+
+function stickerAt(point) {
+  for (let index = stickers.length - 1; index >= 0; index -= 1) {
+    const sticker = stickers[index];
+    const width = canvas.width * .28 * sticker.scale;
+    const height = width * sticker.image.naturalHeight / sticker.image.naturalWidth;
+    if (Math.abs(point.x - sticker.x) <= width / 2 && Math.abs(point.y - sticker.y) <= height / 2) return index;
+  }
+  return -1;
+}
+
+canvas?.addEventListener('pointerdown', event => {
+  if (!photo) return;
+  const point = canvasPoint(event);
+  const hit = activeStep === 'decorate' ? stickerAt(point) : -1;
+  if (hit >= 0) { selectSticker(hit); pointerMode = 'sticker'; } else pointerMode = 'photo';
+  pointerX = point.x;
+  pointerY = point.y;
+  canvas.setPointerCapture(event.pointerId);
+  canvas.classList.add('dragging');
+});
+canvas?.addEventListener('pointermove', event => {
+  if (!pointerMode) return;
+  const point = canvasPoint(event);
+  const dx = point.x - pointerX;
+  const dy = point.y - pointerY;
+  if (pointerMode === 'sticker' && stickers[selectedSticker]) {
+    stickers[selectedSticker].x = Math.max(0, Math.min(canvas.width, stickers[selectedSticker].x + dx));
+    stickers[selectedSticker].y = Math.max(0, Math.min(canvas.height, stickers[selectedSticker].y + dy));
+  } else { photoX += dx; photoY += dy; }
+  pointerX = point.x;
+  pointerY = point.y;
+  draw();
+});
+function stopPointer(event) {
+  pointerMode = '';
+  canvas.classList.remove('dragging');
+  if (event?.pointerId !== undefined && canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+}
+canvas?.addEventListener('pointerup', stopPointer);
+canvas?.addEventListener('pointercancel', stopPointer);
+
+function exportBlob() {
+  selectedSticker = -1;
+  draw();
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+}
+
+document.querySelector('#moment-download')?.addEventListener('click', async () => {
+  const blob = await exportBlob();
+  if (!blob) return;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `wots-moment-${templateName}-${format}.png`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  status.textContent = 'Your moment has been saved.';
+});
+
+document.querySelector('#moment-share')?.addEventListener('click', async () => {
+  const blob = await exportBlob();
+  if (!blob) return;
+  const file = new File([blob], `wots-moment-${templateName}-${format}.png`, { type: 'image/png' });
+  if (navigator.share && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'My WOTS 2026 Moment', text: 'Wind of the Spirit 2026 — El Shaddai.' }); status.textContent = 'Your share sheet is open.'; }
+    catch (error) { if (error.name !== 'AbortError') status.textContent = 'Sharing was not available. You can save the image instead.'; }
+  } else status.textContent = 'Direct sharing is not supported in this browser. Save the image and share it from your device.';
+});
+
+document.querySelector('#moment-again')?.addEventListener('click', () => showStep('photo'));
+
+resizeCanvas();
+showStep('photo');

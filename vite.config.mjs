@@ -10,6 +10,7 @@ export default {
         main: resolve(root, 'index.html'),
         watchCenters: resolve(root, 'watch-centers.html'),
         attending: resolve(root, 'attending.html'),
+        moments: resolve(root, 'moments.html'),
       },
     },
   },
