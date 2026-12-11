@@ -30,9 +30,17 @@ const captionXValue = document.querySelector('#caption-x-value');
 const captionYInput = document.querySelector('#caption-y');
 const captionYValue = document.querySelector('#caption-y-value');
 
-const labels = { evidence: 'Evidence Is Me', 'no-limits': 'No Limits', el: 'El Shaddai' };
+const labels = {
+  'we-are-here': 'We Are Here',
+  'we-attended': 'We Attended',
+  'no-limits-event': 'My God Does Not Do Limits',
+  'god-options': 'God Is Never Out of Options',
+  'possibilities-good': 'Possibilities Look Good on Me',
+  'possibility-lives': 'Possibility Lives Here',
+  'walking-testimony': 'I Am a Walking Testimony'
+};
 const templates = {};
-['evidence', 'no-limits', 'el'].forEach(name => {
+Object.keys(labels).forEach(name => {
   templates[name] = {
     story: document.querySelector(`#template-${name}-story`),
     post: document.querySelector(`#template-${name}-post`)
@@ -46,7 +54,7 @@ const stickerImages = {
 
 let activeStep = 'photo';
 let format = 'story';
-let templateName = 'evidence';
+let templateName = 'we-are-here';
 let photo = null;
 let photoUrl = '';
 let photoBaseScale = 1;
