@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#120706">
-  <meta name="description" content="Record and share a framed Wind of the Spirit video moment.">
+  <meta name="description" content="Record and save a framed Wind of the Spirit video moment.">
   <link rel="icon" type="image/png" href="assets/wots-color.png">
   <title>Record a Video Moment — WOTS 2026</title>
   <link rel="stylesheet" href="styles.css">
@@ -35,7 +35,7 @@
 
     <section class="video-controls">
       <div class="video-heading"><a href="moments.html">← Photo creator</a><h1>Record your<br><em>WOTS moment.</em></h1><p>Story format · camera and microphone stay on this device.</p></div>
-      <div class="video-steps" aria-label="Video creator progress"><button class="active" type="button" data-video-step="design">1 <span>Frame</span></button><button type="button" data-video-step="record">2 <span>Record</span></button><button type="button" data-video-step="share">3 <span>Share</span></button></div>
+      <div class="video-steps" aria-label="Video creator progress"><button class="active" type="button" data-video-step="design">1 <span>Frame</span></button><button type="button" data-video-step="record">2 <span>Record</span></button><button type="button" data-video-step="share">3 <span>Save</span></button></div>
 
       <section class="video-step active" data-step-panel="design">
         <h2>Choose a frame.</h2>
@@ -63,9 +63,8 @@
 
       <section class="video-step" data-step-panel="share" hidden>
         <h2>Your video is ready.</h2>
-        <p>Preview it above. Retake it or save and share it from your device.</p>
+        <p>Preview it above, then save it to your device before sharing from Photos or Gallery.</p>
         <button class="video-primary" id="download-video" type="button">Save video</button>
-        <button class="video-primary share" id="share-video" type="button">Share video</button>
         <button class="video-secondary" id="retake-video" type="button">Retake video</button>
         <p class="video-status" id="share-video-status" role="status" aria-live="polite"></p>
       </section>

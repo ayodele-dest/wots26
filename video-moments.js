@@ -117,7 +117,6 @@ startButton?.addEventListener('click',()=>recorder?.state==='recording'?stopReco
 
 function extension(){return recordedBlob?.type.includes('mp4')?'mp4':'webm';}
 document.querySelector('#download-video')?.addEventListener('click',()=>{if(!recordedBlob)return;const link=document.createElement('a');link.href=recordedUrl;link.download=`wots-video-${frameName}.${extension()}`;link.click();shareStatus.textContent='Your video has been saved.';});
-document.querySelector('#share-video')?.addEventListener('click',async()=>{if(!recordedBlob)return;const file=new File([recordedBlob],`wots-video-${frameName}.${extension()}`,{type:recordedBlob.type});if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'My WOTS 2026 Video Moment',text:'Wind of the Spirit 2026 — El Shaddai.'});}catch(error){if(error.name!=='AbortError')shareStatus.textContent='Sharing failed. Save the video and share it from your gallery.';}}else shareStatus.textContent='Direct sharing is unavailable here. Save the video and share it from your gallery.';});
 document.querySelector('#retake-video')?.addEventListener('click',()=>{recordedPreview.pause();recordedPreview.hidden=true;canvas.hidden=false;stageNote.textContent='Live preview · Story 9:16';showStep('record');});
 window.addEventListener('pagehide',()=>{stopRecording();stopCamera();cancelAnimationFrame(animationId);if(recordedUrl)URL.revokeObjectURL(recordedUrl);});
 
