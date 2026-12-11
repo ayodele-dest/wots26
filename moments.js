@@ -14,6 +14,8 @@ const switchCameraButton = document.querySelector('#switch-camera');
 const photoZoom = document.querySelector('#photo-zoom');
 const photoZoomValue = document.querySelector('#photo-zoom-value');
 const photoReset = document.querySelector('#photo-reset');
+const photoFit = document.querySelector('#photo-fit');
+const photoCover = document.querySelector('#photo-cover');
 const photoAdjust = document.querySelector('#photo-adjust');
 const stickerSize = document.querySelector('#sticker-size');
 const stickerSizeValue = document.querySelector('#sticker-size-value');
@@ -29,6 +31,7 @@ const captionXInput = document.querySelector('#caption-x');
 const captionXValue = document.querySelector('#caption-x-value');
 const captionYInput = document.querySelector('#caption-y');
 const captionYValue = document.querySelector('#caption-y-value');
+const removeCaptionButton = document.querySelector('#remove-caption');
 
 const labels = {
   'we-are-here': 'We Are Here',
@@ -68,9 +71,14 @@ let captionFont = 'Anton';
 let captionScale = 1;
 let captionX = .5;
 let captionY = .88;
+let captionRotation = 0;
+let selectedCaption = false;
 let pointerMode = '';
 let pointerX = 0;
 let pointerY = 0;
+let gestureStartDistance = 0;
+let gestureStartScale = 1;
+let gestureAngleOffset = 0;
 let cameraStream = null;
 let cameraFacing = 'user';
 
@@ -96,23 +104,17 @@ function updateLabels() {
   document.querySelector('#summary-template').textContent = labels[templateName];
 }
 
-function resetPhoto() {
+function resetPhoto(mode = 'cover') {
   if (!photo) return;
-  photoBaseScale = Math.max(canvas.width / photo.naturalWidth, canvas.height / photo.naturalHeight);
+  photoBaseScale = mode === 'fit'
+    ? Math.min(canvas.width / photo.naturalWidth, canvas.height / photo.naturalHeight)
+    : Math.max(canvas.width / photo.naturalWidth, canvas.height / photo.naturalHeight);
   photoScale = 1;
   photoX = 0;
   photoY = 0;
   photoZoom.value = '1';
   photoZoomValue.textContent = '100%';
   draw();
-}
-
-function clampPhoto() {
-  if (!photo) return;
-  const width = photo.naturalWidth * photoBaseScale * photoScale;
-  const height = photo.naturalHeight * photoBaseScale * photoScale;
-  photoX = Math.max(-(width - canvas.width) / 2, Math.min((width - canvas.width) / 2, photoX));
-  photoY = Math.max(-(height - canvas.height) / 2, Math.min((height - canvas.height) / 2, photoY));
 }
 
 function captionLayout() {
@@ -138,11 +140,45 @@ function captionLayout() {
   return { shownLines, size, maxWidth, lineHeight, centerX, centerY, firstY, width, height: shownLines.length * lineHeight };
 }
 
+function selectionHandleRadius() { return Math.max(22, canvas.width * .022); }
+
+function drawSelectionBox(width, height) {
+  const radius = selectionHandleRadius();
+  ctx.save();
+  ctx.strokeStyle = '#ffc400';
+  ctx.lineWidth = Math.max(4, canvas.width * .004);
+  ctx.setLineDash([18, 12]);
+  ctx.strokeRect(-width / 2, -height / 2, width, height);
+  ctx.setLineDash([]);
+  const handles = [
+    { x: -width / 2, y: -height / 2, color: '#ff3b21', label: '×' },
+    { x: width / 2, y: -height / 2, color: '#ffc400', label: '↻' },
+    { x: width / 2, y: height / 2, color: '#4f7dff', label: '↘' }
+  ];
+  handles.forEach(handle => {
+    ctx.beginPath();
+    ctx.arc(handle.x, handle.y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = handle.color;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = handle.color === '#ffc400' ? '#160908' : '#fff';
+    ctx.font = `700 ${radius * 1.05}px Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(handle.label, handle.x, handle.y + 1);
+  });
+  ctx.restore();
+}
+
 function drawCaption() {
   const layout = captionLayout();
   if (!layout) return;
   const { shownLines, size, maxWidth, lineHeight, centerX, firstY } = layout;
   ctx.save();
+  ctx.translate(layout.centerX, layout.centerY);
+  ctx.rotate(captionRotation * Math.PI / 180);
   ctx.font = `700 ${size}px "${captionFont}", Arial, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -151,10 +187,11 @@ function drawCaption() {
   ctx.lineWidth = Math.max(8, size * .16);
   ctx.fillStyle = captionColor;
   shownLines.forEach((item, index) => {
-    const lineY = firstY + index * lineHeight;
-    ctx.strokeText(item, centerX, lineY, maxWidth);
-    ctx.fillText(item, centerX, lineY, maxWidth);
+    const lineY = firstY - layout.centerY + index * lineHeight;
+    ctx.strokeText(item, 0, lineY, maxWidth);
+    ctx.fillText(item, 0, lineY, maxWidth);
   });
+  if (selectedCaption && activeStep === 'decorate') drawSelectionBox(layout.width + size * .5, layout.height + size * .45);
   ctx.restore();
 }
 
@@ -169,10 +206,7 @@ function drawSticker(sticker, index) {
   ctx.rotate(sticker.rotation * Math.PI / 180);
   ctx.drawImage(image, -width / 2, -height / 2, width, height);
   if (index === selectedSticker && activeStep === 'decorate') {
-    ctx.strokeStyle = '#ffc400';
-    ctx.lineWidth = Math.max(4, canvas.width * .004);
-    ctx.setLineDash([18, 12]);
-    ctx.strokeRect(-width / 2 - 10, -height / 2 - 10, width + 20, height + 20);
+    drawSelectionBox(width + 20, height + 20);
   }
   ctx.restore();
 }
@@ -185,7 +219,6 @@ function draw() {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   if (photo) {
-    clampPhoto();
     const width = photo.naturalWidth * photoBaseScale * photoScale;
     const height = photo.naturalHeight * photoBaseScale * photoScale;
     ctx.drawImage(photo, canvas.width / 2 + photoX - width / 2, canvas.height / 2 + photoY - height / 2, width, height);
@@ -207,6 +240,8 @@ function setPhoto(file) {
     resetPhoto();
     photoZoom.disabled = false;
     photoReset.disabled = false;
+    photoFit.disabled = false;
+    photoCover.disabled = false;
     photoAdjust.setAttribute('aria-disabled', 'false');
     document.querySelector('[data-next="vibe"]').disabled = false;
     stageHint.textContent = 'Drag the preview to reposition your photo. Use the zoom control for a tighter crop.';
@@ -329,9 +364,12 @@ photoZoom?.addEventListener('input', () => {
   draw();
 });
 photoReset?.addEventListener('click', resetPhoto);
+photoFit?.addEventListener('click', () => resetPhoto('fit'));
+photoCover?.addEventListener('click', () => resetPhoto('cover'));
 
 function selectSticker(index) {
   selectedSticker = index;
+  selectedCaption = false;
   const sticker = stickers[index];
   const enabled = Boolean(sticker);
   stickerSize.disabled = !enabled;
@@ -344,6 +382,16 @@ function selectSticker(index) {
     stickerSizeValue.textContent = `${Math.round(sticker.scale * 100)}%`;
     stickerRotationValue.textContent = `${sticker.rotation}°`;
   }
+  draw();
+}
+
+function selectCaption() {
+  selectedSticker = -1;
+  selectedCaption = Boolean(captionInput.value.trim());
+  stickerSize.disabled = true;
+  stickerRotation.disabled = true;
+  removeSticker.disabled = true;
+  stickerControls.setAttribute('aria-disabled', 'true');
   draw();
 }
 
@@ -370,7 +418,8 @@ removeSticker?.addEventListener('click', () => {
   stickers.splice(selectedSticker, 1);
   selectSticker(-1);
 });
-captionInput?.addEventListener('input', draw);
+captionInput?.addEventListener('focus', selectCaption);
+captionInput?.addEventListener('input', () => { selectedCaption = Boolean(captionInput.value.trim()); removeCaptionButton.disabled = !selectedCaption; draw(); });
 captionFontInput?.addEventListener('change', async () => {
   captionFont = captionFontInput.value;
   try { await document.fonts.load(`700 72px "${captionFont}"`); } catch (error) { /* fallback remains available */ }
@@ -402,30 +451,96 @@ function canvasPoint(event) {
   return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top) * canvas.height / rect.height };
 }
 
+function localPoint(point, centerX, centerY, rotation) {
+  const angle = -rotation * Math.PI / 180;
+  const dx = point.x - centerX;
+  const dy = point.y - centerY;
+  return { x: dx * Math.cos(angle) - dy * Math.sin(angle), y: dx * Math.sin(angle) + dy * Math.cos(angle) };
+}
+
+function handleAt(local, width, height) {
+  const radius = selectionHandleRadius() * 1.65;
+  const handles = [
+    { action: 'delete', x: -width / 2, y: -height / 2 },
+    { action: 'rotate', x: width / 2, y: -height / 2 },
+    { action: 'resize', x: width / 2, y: height / 2 }
+  ];
+  return handles.find(handle => Math.hypot(local.x - handle.x, local.y - handle.y) <= radius)?.action || '';
+}
+
+function stickerGeometry(sticker) {
+  const width = canvas.width * .28 * sticker.scale;
+  const height = width * sticker.image.naturalHeight / sticker.image.naturalWidth;
+  return { width, height };
+}
+
 function stickerAt(point) {
   for (let index = stickers.length - 1; index >= 0; index -= 1) {
     const sticker = stickers[index];
-    const width = canvas.width * .28 * sticker.scale;
-    const height = width * sticker.image.naturalHeight / sticker.image.naturalWidth;
-    if (Math.abs(point.x - sticker.x) <= width / 2 && Math.abs(point.y - sticker.y) <= height / 2) return index;
+    const { width, height } = stickerGeometry(sticker);
+    const local = localPoint(point, sticker.x, sticker.y, sticker.rotation);
+    if (Math.abs(local.x) <= width / 2 && Math.abs(local.y) <= height / 2) return index;
   }
   return -1;
+}
+
+function selectedStickerControl(point) {
+  const sticker = stickers[selectedSticker];
+  if (!sticker) return '';
+  const { width, height } = stickerGeometry(sticker);
+  return handleAt(localPoint(point, sticker.x, sticker.y, sticker.rotation), width + 20, height + 20);
 }
 
 function captionAt(point) {
   const layout = captionLayout();
   if (!layout) return false;
   const padding = layout.size * .45;
-  return Math.abs(point.x - layout.centerX) <= layout.width / 2 + padding && Math.abs(point.y - layout.centerY) <= layout.height / 2 + padding;
+  const local = localPoint(point, layout.centerX, layout.centerY, captionRotation);
+  return Math.abs(local.x) <= layout.width / 2 + padding && Math.abs(local.y) <= layout.height / 2 + padding;
 }
+
+function selectedCaptionControl(point) {
+  if (!selectedCaption) return '';
+  const layout = captionLayout();
+  if (!layout) return '';
+  return handleAt(localPoint(point, layout.centerX, layout.centerY, captionRotation), layout.width + layout.size * .5, layout.height + layout.size * .45);
+}
+
+function deleteCaption() {
+  captionInput.value = '';
+  selectedCaption = false;
+  removeCaptionButton.disabled = true;
+  draw();
+}
+removeCaptionButton?.addEventListener('click', deleteCaption);
 
 canvas?.addEventListener('pointerdown', event => {
   if (!photo) return;
   const point = canvasPoint(event);
-  const hit = activeStep === 'decorate' ? stickerAt(point) : -1;
-  if (hit >= 0) { selectSticker(hit); pointerMode = 'sticker'; }
-  else if (activeStep === 'decorate' && captionAt(point)) { selectSticker(-1); pointerMode = 'caption'; }
-  else pointerMode = 'photo';
+  if (activeStep === 'decorate') {
+    const stickerControl = selectedStickerControl(point);
+    const captionControl = selectedCaptionControl(point);
+    if (stickerControl === 'delete') { stickers.splice(selectedSticker, 1); selectSticker(-1); return; }
+    if (captionControl === 'delete') { deleteCaption(); return; }
+    if (stickerControl) {
+      const sticker = stickers[selectedSticker];
+      pointerMode = `sticker-${stickerControl}`;
+      gestureStartDistance = Math.hypot(point.x - sticker.x, point.y - sticker.y);
+      gestureStartScale = sticker.scale;
+      gestureAngleOffset = Math.atan2(point.y - sticker.y, point.x - sticker.x) - sticker.rotation * Math.PI / 180;
+    } else if (captionControl) {
+      const layout = captionLayout();
+      pointerMode = `caption-${captionControl}`;
+      gestureStartDistance = Math.hypot(point.x - layout.centerX, point.y - layout.centerY);
+      gestureStartScale = captionScale;
+      gestureAngleOffset = Math.atan2(point.y - layout.centerY, point.x - layout.centerX) - captionRotation * Math.PI / 180;
+    } else {
+      const hit = stickerAt(point);
+      if (hit >= 0) { selectSticker(hit); pointerMode = 'sticker'; }
+      else if (captionAt(point)) { selectCaption(); pointerMode = 'caption'; }
+      else { selectSticker(-1); pointerMode = 'photo'; }
+    }
+  } else pointerMode = 'photo';
   pointerX = point.x;
   pointerY = point.y;
   canvas.setPointerCapture(event.pointerId);
@@ -437,8 +552,18 @@ canvas?.addEventListener('pointermove', event => {
   const dx = point.x - pointerX;
   const dy = point.y - pointerY;
   if (pointerMode === 'sticker' && stickers[selectedSticker]) {
-    stickers[selectedSticker].x = Math.max(0, Math.min(canvas.width, stickers[selectedSticker].x + dx));
-    stickers[selectedSticker].y = Math.max(0, Math.min(canvas.height, stickers[selectedSticker].y + dy));
+    stickers[selectedSticker].x += dx;
+    stickers[selectedSticker].y += dy;
+  } else if (pointerMode === 'sticker-resize' && stickers[selectedSticker]) {
+    const sticker = stickers[selectedSticker];
+    sticker.scale = Math.max(.2, Math.min(3, gestureStartScale * Math.hypot(point.x - sticker.x, point.y - sticker.y) / Math.max(1, gestureStartDistance)));
+    stickerSize.value = String(Math.min(1.8, sticker.scale));
+    stickerSizeValue.textContent = `${Math.round(sticker.scale * 100)}%`;
+  } else if (pointerMode === 'sticker-rotate' && stickers[selectedSticker]) {
+    const sticker = stickers[selectedSticker];
+    sticker.rotation = (Math.atan2(point.y - sticker.y, point.x - sticker.x) - gestureAngleOffset) * 180 / Math.PI;
+    stickerRotation.value = String(Math.max(-180, Math.min(180, sticker.rotation)));
+    stickerRotationValue.textContent = `${Math.round(sticker.rotation)}°`;
   } else if (pointerMode === 'caption') {
     captionX = Math.max(0, Math.min(1, captionX + dx / canvas.width));
     captionY = Math.max(0, Math.min(1, captionY + dy / canvas.height));
@@ -446,6 +571,14 @@ canvas?.addEventListener('pointermove', event => {
     captionYInput.value = String(captionY);
     captionXValue.textContent = `${Math.round(captionX * 100)}%`;
     captionYValue.textContent = `${Math.round(captionY * 100)}%`;
+  } else if (pointerMode === 'caption-resize') {
+    const layout = captionLayout();
+    captionScale = Math.max(.35, Math.min(2.5, gestureStartScale * Math.hypot(point.x - layout.centerX, point.y - layout.centerY) / Math.max(1, gestureStartDistance)));
+    captionSizeInput.value = String(Math.min(1.8, Math.max(.55, captionScale)));
+    captionSizeValue.textContent = `${Math.round(captionScale * 100)}%`;
+  } else if (pointerMode === 'caption-rotate') {
+    const layout = captionLayout();
+    captionRotation = (Math.atan2(point.y - layout.centerY, point.x - layout.centerX) - gestureAngleOffset) * 180 / Math.PI;
   } else { photoX += dx; photoY += dy; }
   pointerX = point.x;
   pointerY = point.y;
@@ -461,6 +594,7 @@ canvas?.addEventListener('pointercancel', stopPointer);
 
 async function exportBlob() {
   selectedSticker = -1;
+  selectedCaption = false;
   try { await document.fonts.ready; } catch (error) { /* browser fallback */ }
   draw();
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));

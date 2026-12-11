@@ -63,7 +63,8 @@
           </div>
           <div class="moment-photo-adjust" id="photo-adjust" aria-disabled="true">
             <label for="photo-zoom"><span>Photo zoom</span><output id="photo-zoom-value">100%</output></label>
-            <input id="photo-zoom" type="range" min="1" max="3" step="0.01" value="1" disabled>
+            <input id="photo-zoom" type="range" min="0.2" max="4" step="0.01" value="1" disabled>
+            <div class="photo-presets"><button type="button" id="photo-fit" disabled>Fit whole photo</button><button type="button" id="photo-cover" disabled>Fill frame</button></div>
             <button type="button" id="photo-reset" disabled>Reset photo position</button>
           </div>
           <button class="moment-next" type="button" data-next="vibe" disabled>Choose a design</button>
@@ -119,6 +120,7 @@
             <input id="caption-x" type="range" min="0" max="1" step="0.01" value="0.5">
             <label for="caption-y"><span>Vertical position</span><output id="caption-y-value">88%</output></label>
             <input id="caption-y" type="range" min="0" max="1" step="0.01" value="0.88">
+            <button type="button" id="remove-caption" disabled>Remove caption</button>
           </div>
           <div class="caption-colors" role="group" aria-label="Caption colour">
             <button class="active" type="button" data-color="#ffffff" aria-label="White caption"></button>
