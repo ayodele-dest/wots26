@@ -84,7 +84,7 @@
   .moment-photo-adjust,.sticker-controls{gap:.65rem;margin-bottom:1rem;padding:.9rem;border-radius:13px}
   .photo-presets{gap:.45rem}
   .moment-next{position:relative;z-index:1;bottom:auto;min-height:54px;margin:1rem 0 0;box-shadow:none;white-space:nowrap;word-break:keep-all}
-  .format-toggle{position:sticky;z-index:12;top:58px;margin-bottom:.9rem}
+  .format-toggle{position:relative;z-index:1;top:auto;margin-bottom:.9rem}
   .template-list{display:flex;gap:.65rem;margin:0 -1rem 1rem;padding:0 1rem .35rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
   .template-list::-webkit-scrollbar,.sticker-tray::-webkit-scrollbar{display:none}
   .template-option{display:flex;min-width:158px;max-width:158px;flex-direction:column;align-items:stretch;gap:.65rem;padding:.55rem;scroll-snap-align:center}
