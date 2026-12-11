@@ -332,6 +332,11 @@ function showStep(name) {
   });
   document.querySelectorAll('.moment-progress button').forEach(button => button.classList.toggle('active', button.dataset.stepTarget === name));
   selectedSticker = name === 'decorate' ? selectedSticker : -1;
+  if (window.matchMedia('(max-width: 700px)').matches) {
+    const panel = document.querySelector('.moment-panel');
+    requestAnimationFrame(() => panel?.scrollTo({ top: 0, behavior: 'smooth' }));
+    navigator.vibrate?.(8);
+  }
   draw();
 }
 
