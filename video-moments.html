@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#120706">
+  <meta name="description" content="Record and share a framed Wind of the Spirit video moment.">
+  <link rel="icon" type="image/png" href="assets/wots-color.png">
+  <title>Record a Video Moment — WOTS 2026</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="video-moments.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="video-moments.js"></script>
+</head>
+<body class="video-moments-page">
+  <a class="skip-link" href="#video-creator">Skip to video creator</a>
+  <header class="site-header scrolled" id="header">
+    <a class="brand" href="index.html" aria-label="Supernatural Life Church home"><img src="assets/slc-global-white.png" alt="SLC Global"></a>
+    <nav class="desktop-nav" aria-label="Primary navigation"><a href="index.html#about">About</a><a href="index.html#gallery">Gallery</a><a href="index.html#buses">Bus Routes</a><a href="watch-centers.html">Watch Centers</a><a href="attending.html">Create DP</a><a href="moments.html" aria-current="page">Moments</a></nav>
+    <a class="event-brand" href="index.html" aria-label="Wind of the Spirit 2026"><img src="assets/wots-light.png" alt="Wind of the Spirit"></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span class="sr-only">Menu</span></button>
+  </header>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation"><a href="index.html#about">About</a><a href="index.html#gallery">Gallery</a><a href="index.html#buses">Bus Routes</a><a href="watch-centers.html">Watch Centers</a><a href="attending.html">Create DP</a><a href="moments.html">Photo Moments</a><a href="video-moments.html" aria-current="page">Video Moments</a></nav>
+
+  <main class="video-creator" id="video-creator">
+    <section class="video-stage" aria-label="Video moment preview">
+      <div class="video-canvas-wrap">
+        <canvas id="video-canvas" width="720" height="1280" aria-label="Live framed video preview"></canvas>
+        <video id="recorded-preview" playsinline controls hidden></video>
+        <div class="video-countdown" id="video-countdown" hidden></div>
+        <div class="recording-pill" id="recording-pill" hidden><span></span><b>REC</b><time id="recording-time">0:00</time></div>
+      </div>
+      <p class="video-stage-note" id="video-stage-note">Choose a frame, then open your camera.</p>
+    </section>
+
+    <section class="video-controls">
+      <div class="video-heading"><a href="moments.html">← Photo creator</a><h1>Record your<br><em>WOTS moment.</em></h1><p>Story format · camera and microphone stay on this device.</p></div>
+      <div class="video-steps" aria-label="Video creator progress"><button class="active" type="button" data-video-step="design">1 <span>Frame</span></button><button type="button" data-video-step="record">2 <span>Record</span></button><button type="button" data-video-step="share">3 <span>Share</span></button></div>
+
+      <section class="video-step active" data-step-panel="design">
+        <h2>Choose a frame.</h2>
+        <p>All video moments use the 9:16 Story format.</p>
+        <div class="video-frames" role="radiogroup" aria-label="Video frames">
+          <button class="active" type="button" data-video-frame="we-are-here" role="radio" aria-checked="true"><img src="assets/moments/we-are-here-post.png" loading="lazy" alt=""><span>We Are Here</span></button>
+          <button type="button" data-video-frame="we-attended" role="radio" aria-checked="false"><img src="assets/moments/we-attended-post.png" loading="lazy" alt=""><span>We Attended</span></button>
+          <button type="button" data-video-frame="no-limits-event" role="radio" aria-checked="false"><img src="assets/moments/no-limits-event-post.png" loading="lazy" alt=""><span>No Limits</span></button>
+          <button type="button" data-video-frame="god-options" role="radio" aria-checked="false"><img src="assets/moments/god-options-post.png" loading="lazy" alt=""><span>God Has Options</span></button>
+          <button type="button" data-video-frame="possibilities-good" role="radio" aria-checked="false"><img src="assets/moments/possibilities-good-post.png" loading="lazy" alt=""><span>Possibilities Look Good</span></button>
+          <button type="button" data-video-frame="possibility-lives" role="radio" aria-checked="false"><img src="assets/moments/possibility-lives-post.png" loading="lazy" alt=""><span>Possibility Lives Here</span></button>
+          <button type="button" data-video-frame="walking-testimony" role="radio" aria-checked="false"><img src="assets/moments/walking-testimony-post.png" loading="lazy" alt=""><span>Walking Testimony</span></button>
+        </div>
+        <button class="video-primary" id="open-video-camera" type="button">Open camera &amp; microphone</button>
+      </section>
+
+      <section class="video-step" data-step-panel="record" hidden>
+        <h2>Share the grace.</h2>
+        <p>Frame yourself, then record up to 45 seconds.</p>
+        <div class="video-options"><button id="switch-video-camera" type="button">Switch camera</button><button id="toggle-video-mic" type="button" aria-pressed="false">Mute microphone</button></div>
+        <button class="record-button" id="start-video-recording" type="button"><span></span>Start recording</button>
+        <button class="video-secondary" id="back-to-frames" type="button">Choose another frame</button>
+        <p class="video-status" id="video-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="video-step" data-step-panel="share" hidden>
+        <h2>Your video is ready.</h2>
+        <p>Preview it above. Retake it or save and share it from your device.</p>
+        <button class="video-primary" id="download-video" type="button">Save video</button>
+        <button class="video-primary share" id="share-video" type="button">Share video</button>
+        <button class="video-secondary" id="retake-video" type="button">Retake video</button>
+        <p class="video-status" id="share-video-status" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+  </main>
+
+  <video id="camera-source" autoplay muted playsinline hidden></video>
+</body>
+</html>

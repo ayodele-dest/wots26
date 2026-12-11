@@ -11,6 +11,7 @@ export default {
         watchCenters: resolve(root, 'watch-centers.html'),
         attending: resolve(root, 'attending.html'),
         moments: resolve(root, 'moments.html'),
+        videoMoments: resolve(root, 'video-moments.html'),
       },
     },
   },
